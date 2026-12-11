@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NOVA INSTALL | DZHI BANK</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>
+        :root {
+            --sber-green: #21a038;
+            --sber-gradient: linear-gradient(135deg, #21a038 0%, #00b956 100%);
+            --bg: #f2f3f5;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            background: var(--bg); margin: 0; padding: 0; color: #1a1a1a;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--sber-gradient); color: white; padding: 20px;
+            border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 15px rgba(33,160,56,0.25);
+        }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-circle {
+            width: 40px; height: 40px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; color: var(--sber-green); font-size: 20px;
+        }
+        h1 { margin: 0; font-size: 20px; font-weight: 700; }
+        .subtitle { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+
+        .container { padding: 20px; max-width: 900px; margin: 0 auto; }
+        .section-title { font-size: 18px; font-weight: 700; margin: 20px 0 15px; }
+        
+        .app-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;
+        }
+        .app-card {
+            background: var(--card); border-radius: 16px; padding: 16px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.15s ease;
+        }
+        .app-card:active { transform: scale(0.96); }
+        .app-icon {
+            width: 60px; height: 60px; border-radius: 14px; margin-bottom: 12px;
+            background: #f0f0f0; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .app-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; line-height: 1.2; }
+        .app-desc { font-size: 11px; color: #828282; margin-bottom: 14px; line-height: 1.3; min-height: 28px; }
+        
+        .install-btn {
+            background: var(--sber-green); color: white; border: none;
+            padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 600; width: 100%;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .install-btn:active { background: #1a7f2d; }
+        .install-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* Модальное окно установки */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white; width: 90%; max-width: 400px; border-radius: 24px;
+            padding: 30px; text-align: center; animation: slideUp 0.4s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .app-icon-large {
+            width: 80px; height: 80px; border-radius: 20px; margin: 0 auto 20px;
+            background: #f0f0f0; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .status-text {
+            font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #1a1a1a;
+        }
+        
+        .progress-bar {
+            width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px;
+            overflow: hidden; margin-bottom: 20px;
+        }
+        .progress-fill {
+            height: 100%; background: var(--sber-gradient); width: 0%;
+            transition: width 0.5s ease; border-radius: 4px;
+        }
+        
+        .step-list {
+            text-align: left; margin: 20px 0;
+        }
+        .step {
+            display: flex; align-items: center; gap: 12px; padding: 10px 0;
+            font-size: 14px; color: #828282;
+        }
+        .step.active { color: var(--sber-green); font-weight: 600; }
+        .step.done { color: #1a7f2d; }
+        .step-icon {
+            width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; flex-shrink: 0;
+        }
+        .step-icon.pending { background: #e0e0e0; color: #999; }
+        .step-icon.active { background: var(--sber-green); color: white; animation: pulse 1.5s infinite; }
+        .step-icon.done { background: #1a7f2d; color: white; }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .close-btn {
+            background: var(--sber-green); color: white; border: none; padding: 14px;
+            border-radius: 12px; width: 100%; font-size: 16px; font-weight: 600;
+            margin-top: 10px; cursor: pointer; display: none;
+        }
+        .close-btn.show { display: block; }
+        .close-btn:active { background: #1a7f2d; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <div class="logo-circle">N</div>
+        <div>
+            <h1>NOVA INSTALL</h1>
+            <div class="subtitle">Корпоративный установщик DZHI BANK</div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="section-title">Выберите сервис для клиента:</div>
+    <div id="appGrid" class="app-grid">
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #828282;">
+            Загрузка сервисов...
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно процесса установки -->
+<div id="installModal" class="modal">
+    <div class="modal-content">
+        <img id="modalIcon" src="" class="app-icon-large">
+        <div id="statusText" class="status-text">Подготовка...</div>
+        
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+        
+        <div class="step-list">
+            <div id="step1" class="step">
+                <div class="step-icon pending">1</div>
+                <span>Подключение устройства</span>
+            </div>
+            <div id="step2" class="step">
+                <div class="step-icon pending">2</div>
+                <span>Скачивание приложения</span>
+            </div>
+            <div id="step3" class="step">
+                <div class="step-icon pending">3</div>
+                <span>Подпись сертификата</span>
+            </div>
+            <div id="step4" class="step">
+                <div class="step-icon pending">4</div>
+                <span>Установка на устройство</span>
+            </div>
+            <div id="step5" class="step">
+                <div class="step-icon pending">5</div>
+                <span>Завершение</span>
+            </div>
+        </div>
+        
+        <button id="closeBtn" class="close-btn" onclick="closeModal()">Готово</button>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        databaseURL: "https://nova-80fea-default-rtdb.firebaseio.com/"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const apps = [
+        { id: "sber", name: "СберБанк Онлайн", desc: "Основное приложение", file: "sber_signed.ipa", icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Sberbank_Logo.svg/1200px-Sberbank_Logo.svg.png" },
+        { id: "gos", name: "Госуслуги", desc: "Государственные сервисы", file: "gos_signed.ipa", icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Gosuslugi_logo.svg/1200px-Gosuslugi_logo.svg.png" },
+        { id: "yandex", name: "Яндекс", desc: "Поиск и карты", file: "yandex_signed.ipa", icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Yandex_logo_2022.svg/1200px-Yandex_logo_2022.svg.png" }
+    ];
+
+    const grid = document.getElementById('appGrid');
+    apps.forEach(app => {
+        const card = document.createElement('div');
+        card.className = 'app-card';
+        card.innerHTML = `
+            <img src="${app.icon}" class="app-icon">
+            <div class="app-name">${app.name}</div>
+            <div class="app-desc">${app.desc}</div>
+            <button class="install-btn" onclick="startInstall('${app.id}', '${app.name}', '${app.file}', '${app.icon}')">Установить</button>
+        `;
+        grid.appendChild(card);
+    });
+
+    let currentTaskId = null;
+    let statusListener = null;
+
+    function startInstall(appId, appName, fileName, iconUrl) {
+        document.getElementById('modalIcon').src = iconUrl;
+        document.getElementById('installModal').classList.add('active');
+        document.getElementById('closeBtn').classList.remove('show');
+        
+        resetSteps();
+        updateStep(1, 'active');
+        document.getElementById('statusText').textContent = 'Подключение устройства...';
+        document.getElementById('progressFill').style.width = '10%';
+
+        currentTaskId = Date.now().toString();
+        
+        db.ref('install_tasks/' + currentTaskId).set({
+            appName: appId,
+            fileName: fileName,
+            status: 'pending',
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        statusListener = db.ref('install_tasks/' + currentTaskId + '/status').on('value', (snapshot) => {
+            const status = snapshot.val();
+            handleStatus(status);
+        });
+    }
+
+    function handleStatus(status) {
+        switch(status) {
+            case 'connected':
+                updateStep(1, 'done');
+                updateStep(2, 'active');
+                document.getElementById('statusText').textContent = 'Скачивание приложения...';
+                document.getElementById('progressFill').style.width = '30%';
+                break;
+            case 'downloading':
+                updateStep(2, 'active');
+                document.getElementById('statusText').textContent = 'Скачивание... ' + Math.floor(Math.random() * 30 + 30) + '%';
+                document.getElementById('progressFill').style.width = '45%';
+                break;
+            case 'signing':
+                updateStep(2, 'done');
+                updateStep(3, 'active');
+                document.getElementById('statusText').textContent = 'Подпись сертификата...';
+                document.getElementById('progressFill').style.width = '60%';
+                break;
+            case 'installing':
+                updateStep(3, 'done');
+                updateStep(4, 'active');
+                document.getElementById('statusText').textContent = 'Установка на устройство...';
+                document.getElementById('progressFill').style.width = '80%';
+                break;
+            case 'done':
+                updateStep(4, 'done');
+                updateStep(5, 'done');
+                document.getElementById('statusText').textContent = '✅ Успешно установлено!';
+                document.getElementById('progressFill').style.width = '100%';
+                document.getElementById('closeBtn').classList.add('show');
+                if (statusListener) {
+                    statusListener();
+                    statusListener = null;
+                }
+                break;
+            case 'error':
+                document.getElementById('statusText').textContent = '❌ Ошибка установки';
+                document.getElementById('closeBtn').classList.add('show');
+                if (statusListener) {
+                    statusListener();
+                    statusListener = null;
+                }
+                break;
+        }
+    }
+
+    function updateStep(stepNum, state) {
+        const step = document.getElementById('step' + stepNum);
+        const icon = step.querySelector('.step-icon');
+        step.className = 'step ' + state;
+        icon.className = 'step-icon ' + state;
+        
+        if (state === 'done') {
+            icon.textContent = '✓';
+        } else {
+            icon.textContent = stepNum;
+        }
+    }
+
+    function resetSteps() {
+        for (let i = 1; i <= 5; i++) {
+            updateStep(i, 'pending');
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('installModal').classList.remove('active');
+        if (currentTaskId) {
+            db.ref('install_tasks/' + currentTaskId).remove();
+            currentTaskId = null;
+        }
+    }
+</script>
+
+</body>
+</html>
