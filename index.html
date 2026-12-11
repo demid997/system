@@ -1,24 +1,13 @@
-{
-  "rules": {
-    "users": {
-      "$uid": {
-        ".read": "$uid === auth.uid",
-        ".write": "$uid === auth.uid"
-      }
-    },
-    "apps": {
-      ".read": "auth != null",
-      ".write": false
-    },<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="NOVA">
-    <title>NOVA INSTALL | DZHI BANK</title>
-    
+    <meta name="apple-mobile-web-app-title" content="Сбер Установщик">
+    <title>Сбербанк · Корпоративный установщик</title>
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -35,271 +24,275 @@
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
         body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-            background: var(--bg); margin: 0; padding: 0;
-            color: var(--text); min-height: 100vh;
+            background: var(--bg); margin: 0; padding: 0; color: var(--text); min-height: 100vh;
         }
 
-        /* ===== ЭКРАН ВХОДА ===== */
+        /* ================= ЭКРАН ВХОДА С ФОНОМ ================= */
         .login-screen {
             min-height: 100vh;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            padding: 20px;
-            background: var(--sber-gradient);
-        }
-        .login-box {
-            background: white; border-radius: 24px;
-            padding: 40px 30px; width: 100%; max-width: 380px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-            text-align: center;
-        }
-        .login-logo {
-            width: 80px; height: 80px;
-            background: var(--sber-gradient);
-            border-radius: 50%;
-            margin: 0 auto 20px;
             display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 36px; font-weight: 800;
+            padding: 20px;
+            position: relative;
+            /* ФОН: сначала твой GitHub, потом запасная ссылка Bing */
+            background-image: url('bg.jpg'), url('https://tse3.mm.bing.net/th/id/OIP.xQtmRbSW6fywysUH59_LFAHaEa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');
+            background-size: cover;
+            background-position: center;
         }
-        .login-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
-        .login-sub { font-size: 14px; color: var(--muted); margin-bottom: 30px; }
-        
-        .input-group {
-            margin-bottom: 16px; text-align: left;
+        /* Затемнение, чтобы белый текст читался */
+        .login-screen::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(160deg, rgba(0,0,0,0.55) 0%, rgba(18,100,40,0.55) 100%);
+            z-index: 1;
         }
-        .input-label {
-            font-size: 13px; font-weight: 600; color: var(--text);
-            margin-bottom: 6px; display: block;
+
+        .login-card {
+            position: relative; z-index: 2;
+            width: 100%; max-width: 380px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 36px 28px;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+            text-align: center;
+            animation: cardIn 0.5s ease;
         }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+        .login-logo {
+            width: 72px; height: 72px;
+            background: var(--sber-gradient);
+            border-radius: 22px;
+            margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 30px rgba(33,160,56,0.4);
+        }
+        .login-logo svg { width: 44px; height: 44px; }
+
+        .login-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .login-sub { font-size: 13px; color: var(--muted); margin-bottom: 26px; }
+
+        .input-group { margin-bottom: 14px; text-align: left; }
+        .input-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
         .input-field {
             width: 100%; padding: 14px 16px;
-            border: 2px solid var(--border); border-radius: 12px;
-            font-size: 16px; outline: none;
+            border: 2px solid var(--border); border-radius: 14px;
+            font-size: 16px; outline: none; background: white;
             transition: border-color 0.2s;
         }
         .input-field:focus { border-color: var(--sber-green); }
-        
-        .login-btn {
-            background: var(--sber-green); color: white;
-            border: none; padding: 16px; border-radius: 12px;
-            font-size: 16px; font-weight: 600; width: 100%;
-            cursor: pointer; margin-top: 10px;
-        }
-        .login-btn:active { background: #1a7f2d; }
-        .login-btn:disabled { background: #ccc; cursor: not-allowed; }
-        
-        .login-error {
-            color: #e53935; font-size: 13px; margin-top: 10px;
-            min-height: 18px;
-        }
-        
-        .login-tabs {
-            display: flex; gap: 10px; margin-bottom: 20px;
-        }
-        .tab-btn {
-            flex: 1; padding: 10px; border: 2px solid var(--border);
-            background: white; border-radius: 10px;
-            font-size: 14px; font-weight: 600; cursor: pointer;
-        }
-        .tab-btn.active {
-            background: var(--sber-green); color: white; border-color: var(--sber-green);
-        }
 
-        /* ===== ЭКРАН ПРИВЕТСТВИЯ ===== */
+        .login-btn {
+            background: var(--sber-gradient); color: white; border: none;
+            padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 700;
+            width: 100%; cursor: pointer; margin-top: 8px;
+            box-shadow: 0 8px 24px rgba(33,160,56,0.35);
+        }
+        .login-btn:active { transform: scale(0.98); }
+        .login-btn:disabled { opacity: 0.6; }
+        .login-error { color: #e53935; font-size: 13px; margin-top: 10px; min-height: 18px; }
+        .login-note { margin-top: 18px; font-size: 11px; color: var(--muted); }
+
+        /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
         .welcome-screen {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            position: fixed; inset: 0;
             background: var(--sber-gradient);
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            z-index: 9998;
-            opacity: 0; visibility: hidden;
-            transition: opacity 0.5s, visibility 0.5s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9998; opacity: 0; visibility: hidden;
+            transition: opacity 0.6s, visibility 0.6s;
         }
         .welcome-screen.active { opacity: 1; visibility: visible; }
-        
-        .welcome-emoji {
-            font-size: 80px; margin-bottom: 20px;
-            animation: wave 1.5s ease-in-out infinite;
-        }
-        @keyframes wave {
-            0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(20deg); }
-            75% { transform: rotate(-20deg); }
-        }
-        
-        .welcome-text {
-            color: white; font-size: 32px; font-weight: 700;
-            text-align: center; margin-bottom: 10px;
-            animation: fadeInUp 0.6s ease;
-        }
-        .welcome-name {
-            color: white; font-size: 42px; font-weight: 800;
-            text-align: center; margin-bottom: 20px;
-            animation: fadeInUp 0.6s ease 0.2s backwards;
-        }
-        .welcome-sub {
-            color: rgba(255,255,255,0.9); font-size: 16px;
-            text-align: center; max-width: 300px;
-            animation: fadeInUp 0.6s ease 0.4s backwards;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        .welcome-emoji { font-size: 90px; animation: wave 1.5s ease-in-out infinite; }
+        @keyframes wave { 0%,100%{transform:rotate(0)} 25%{transform:rotate(20deg)} 75%{transform:rotate(-20deg)} }
+        .welcome-text { color: white; font-size: 30px; font-weight: 700; margin-top: 24px; animation: fadeInUp 0.6s ease; }
+        .welcome-name { color: white; font-size: 44px; font-weight: 800; margin-top: 8px; animation: fadeInUp 0.6s ease 0.2s backwards; }
+        .welcome-sub { color: rgba(255,255,255,0.9); font-size: 15px; margin-top: 16px; animation: fadeInUp 0.6s ease 0.4s backwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
-        /* ===== ГЛАВНЫЙ ЭКРАН ===== */
+        /* ================= СПРОСИТЬ ИМЯ (первый вход) ================= */
+        .name-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            display: none; align-items: center; justify-content: center;
+            z-index: 9999; padding: 20px;
+        }
+        .name-modal.active { display: flex; }
+        .name-modal-card {
+            background: white; border-radius: 24px; padding: 28px;
+            width: 100%; max-width: 340px; text-align: center;
+        }
+        .name-modal-card h3 { margin: 0 0 6px; font-size: 19px; }
+        .name-modal-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+        /* ================= ГЛАВНЫЙ ЭКРАН ================= */
         .app-screen { display: none; }
         .app-screen.active { display: block; }
 
         header {
-            background: var(--sber-gradient); color: white;
-            padding: 20px; border-bottom-left-radius: 24px;
-            border-bottom-right-radius: 24px;
+            background: var(--sber-gradient); color: white; padding: 20px;
+            border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
             box-shadow: 0 4px 15px rgba(33,160,56,0.25);
         }
-        .header-top {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 16px;
-        }
+        .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
         .logo-area { display: flex; align-items: center; gap: 12px; }
         .logo-circle {
-            width: 40px; height: 40px; background: white;
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
             font-weight: 800; color: var(--sber-green); font-size: 20px;
         }
-        h1 { margin: 0; font-size: 20px; font-weight: 700; }
+        h1 { margin: 0; font-size: 18px; font-weight: 700; }
         .subtitle { font-size: 12px; opacity: 0.9; margin-top: 2px; }
-        
-        .user-greeting {
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(10px);
-            padding: 12px 16px; border-radius: 12px;
-            margin-bottom: 16px;
-        }
-        .greeting-text {
-            font-size: 16px; font-weight: 600;
-        }
-        .greeting-time {
-            font-size: 12px; opacity: 0.9; margin-top: 2px;
-        }
-        
         .logout-btn {
-            background: rgba(255,255,255,0.2); color: white;
-            border: 1px solid rgba(255,255,255,0.3);
-            padding: 8px 14px; border-radius: 10px;
-            font-size: 13px; cursor: pointer;
+            background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer;
         }
+        .user-greeting {
+            background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+            padding: 12px 16px; border-radius: 12px;
+        }
+        .greeting-text { font-size: 16px; font-weight: 600; }
+        .greeting-time { font-size: 12px; opacity: 0.9; margin-top: 2px; }
 
         .container { padding: 20px; max-width: 900px; margin: 0 auto; }
-        .section-title { font-size: 18px; font-weight: 700; margin: 20px 0 15px; }
-        
-        .app-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;
-        }
+        .section-title { font-size: 18px; font-weight: 700; margin: 10px 0 15px; }
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
         .app-card {
             background: var(--card); border-radius: 16px; padding: 16px;
             display: flex; flex-direction: column; align-items: center; text-align: center;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.15s ease;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
         }
         .app-card:active { transform: scale(0.96); }
-        .app-icon {
-            width: 60px; height: 60px; border-radius: 14px; margin-bottom: 12px;
-            background: #f0f0f0; object-fit: cover;
-        }
+        .app-icon { width: 60px; height: 60px; border-radius: 14px; margin-bottom: 12px; background: #f0f0f0; object-fit: cover; }
         .app-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
         .app-desc { font-size: 11px; color: var(--muted); margin-bottom: 14px; min-height: 28px; }
-        
         .install-btn {
             background: var(--sber-green); color: white; border: none;
-            padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 600; width: 100%;
-            cursor: pointer;
+            padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 600; width: 100%; cursor: pointer;
         }
+
+        /* ================= МОДАЛКА УСТАНОВКИ ================= */
+        .modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content { background: white; width: 90%; max-width: 400px; border-radius: 24px; padding: 30px; text-align: center; }
+        .app-icon-large { width: 80px; height: 80px; border-radius: 20px; margin: 0 auto 20px; background: #f0f0f0; }
+        .status-text { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+        .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+        .progress-fill { height: 100%; background: var(--sber-gradient); width: 0%; transition: width 0.5s ease; }
+        .step-list { text-align: left; }
+        .step { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; color: var(--muted); }
+        .step.active { color: var(--sber-green); font-weight: 600; }
+        .step.done { color: #1a7f2d; }
+        .step-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; background: #e0e0e0; color: #999; }
+        .step.active .step-icon { background: var(--sber-green); color: white; animation: pulse 1.5s infinite; }
+        .step.done .step-icon { background: #1a7f2d; color: white; }
+        @keyframes pulse { 50% { transform: scale(1.15); } }
+        .close-btn { background: var(--sber-green); color: white; border: none; padding: 14px; border-radius: 12px; width: 100%; font-size: 16px; font-weight: 600; margin-top: 10px; cursor: pointer; display: none; }
+        .close-btn.show { display: block; }
     </style>
 </head>
 <body>
 
-<!-- ЭКРАН ВХОДА -->
+<!-- ============ ЭКРАН ВХОДА (фон + только Firebase Auth) ============ -->
 <div id="loginScreen" class="login-screen">
-    <div class="login-box">
-        <div class="login-logo">N</div>
-        <div class="login-title">NOVA INSTALL</div>
-        <div class="login-sub">Корпоративный установщик DZHI BANK</div>
-        
-        <div class="login-tabs">
-            <button class="tab-btn active" onclick="switchTab('login')">Вход</button>
-            <button class="tab-btn" onclick="switchTab('register')">Регистрация</button>
+    <div class="login-card">
+        <div class="login-logo">
+            <!-- Логотип в стиле Сбера (зелёная стрелка) -->
+            <svg viewBox="0 0 48 48" fill="none">
+                <path d="M24 4 C13 4 4 13 4 24 C4 35 13 44 24 44 C35 44 44 35 44 24 L36 24 C36 30.6 30.6 36 24 36 C17.4 36 12 30.6 12 24 C12 17.4 17.4 12 24 12 L24 4 Z" fill="white"/>
+                <path d="M24 12 L38 12 L24 4 Z" fill="white"/>
+            </svg>
         </div>
-        
-        <div id="loginForm">
-            <div class="input-group">
-                <label class="input-label">Email</label>
-                <input type="email" id="loginEmail" class="input-field" placeholder="employee@dzhibank.ru">
-            </div>
-            <div class="input-group">
-                <label class="input-label">Пароль</label>
-                <input type="password" id="loginPassword" class="input-field" placeholder="••••••••">
-            </div>
-            <button class="login-btn" onclick="login()">Войти</button>
-            <div id="loginError" class="login-error"></div>
+        <div class="login-title">Сбербанк</div>
+        <div class="login-sub">Корпоративный установщик · NOVA</div>
+
+        <div class="input-group">
+            <label class="input-label">Рабочий Email</label>
+            <input type="email" id="loginEmail" class="input-field" placeholder="employee@sberbank.ru" autocomplete="username">
         </div>
-        
-        <div id="registerForm" style="display: none;">
-            <div class="input-group">
-                <label class="input-label">Ваше имя</label>
-                <input type="text" id="regName" class="input-field" placeholder="Анастасия">
-            </div>
-            <div class="input-group">
-                <label class="input-label">Email</label>
-                <input type="email" id="regEmail" class="input-field" placeholder="employee@dzhibank.ru">
-            </div>
-            <div class="input-group">
-                <label class="input-label">Пароль</label>
-                <input type="password" id="regPassword" class="input-field" placeholder="Минимум 6 символов">
-            </div>
-            <button class="login-btn" onclick="register()">Зарегистрироваться</button>
-            <div id="registerError" class="login-error"></div>
+        <div class="input-group">
+            <label class="input-label">Пароль</label>
+            <input type="password" id="loginPassword" class="input-field" placeholder="••••••••" autocomplete="current-password">
         </div>
+        <button class="login-btn" id="loginBtn" onclick="login()">Войти в систему</button>
+        <div id="loginError" class="login-error"></div>
+        <div class="login-note">Доступ только для сотрудников. Учётные записи выдаёт администратор.</div>
     </div>
 </div>
 
-<!-- ЭКРАН ПРИВЕТСТВИЯ -->
+<!-- ============ СПРОСИТЬ ИМЯ ПРИ ПЕРВОМ ВХОДЕ ============ -->
+<div id="nameModal" class="name-modal">
+    <div class="name-modal-card">
+        <h3>Представитесь, пожалуйста</h3>
+        <p>Как вас приветствовать в системе?</p>
+        <div class="input-group">
+            <input type="text" id="nameInput" class="input-field" placeholder="Например: Анастасия">
+        </div>
+        <button class="login-btn" onclick="saveName()">Продолжить</button>
+    </div>
+</div>
+
+<!-- ============ ЭКРАН ПРИВЕТСТВИЯ ============ -->
 <div id="welcomeScreen" class="welcome-screen">
     <div class="welcome-emoji">👋</div>
     <div class="welcome-text" id="welcomeText">Добрый день</div>
-    <div class="welcome-name" id="welcomeName">Анастасия</div>
-    <div class="welcome-sub">Рады видеть вас в системе NOVA INSTALL</div>
+    <div class="welcome-name" id="welcomeName"></div>
+    <div class="welcome-sub">Сбербанк · Корпоративный установщик</div>
 </div>
 
-<!-- ГЛАВНЫЙ ЭКРАН -->
+<!-- ============ ГЛАВНЫЙ ЭКРАН ============ -->
 <div id="appScreen" class="app-screen">
     <header>
         <div class="header-top">
             <div class="logo-area">
-                <div class="logo-circle">N</div>
+                <div class="logo-circle">С</div>
                 <div>
-                    <h1>NOVA INSTALL</h1>
+                    <h1>Сбербанк</h1>
                     <div class="subtitle">Корпоративный установщик</div>
                 </div>
             </div>
             <button class="logout-btn" onclick="logout()">Выйти</button>
         </div>
         <div class="user-greeting">
-            <div class="greeting-text" id="greetingText">Добрый день, Анастасия</div>
-            <div class="greeting-time" id="greetingTime">Москва, 14:30</div>
+            <div class="greeting-text" id="greetingText"></div>
+            <div class="greeting-time" id="greetingTime"></div>
         </div>
     </header>
 
     <div class="container">
         <div class="section-title">Доступные сервисы</div>
-        <div id="appGrid" class="app-grid"></div>
+        <div id="appGrid" class="app-grid">
+            <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">Загрузка...</div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ МОДАЛКА УСТАНОВКИ ============ -->
+<div id="installModal" class="modal">
+    <div class="modal-content">
+        <img id="modalIcon" src="" class="app-icon-large">
+        <div id="statusText" class="status-text">Подготовка...</div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div class="step-list">
+            <div id="step1" class="step"><div class="step-icon">1</div><span>Соединение с сервером</span></div>
+            <div id="step2" class="step"><div class="step-icon">2</div><span>Скачивание приложения</span></div>
+            <div id="step3" class="step"><div class="step-icon">3</div><span>Проверка подписи Feather</span></div>
+            <div id="step4" class="step"><div class="step-icon">4</div><span>Установка на устройство</span></div>
+            <div id="step5" class="step"><div class="step-icon">5</div><span>Готово</span></div>
+        </div>
+        <button id="closeBtn" class="close-btn" onclick="closeModal()">Готово</button>
     </div>
 </div>
 
 <script>
-    // Firebase конфигурация (ЗАМЕНИ НА СВОИ ДАННЫЕ)
+    // ================== FIREBASE ==================
+    // ЗАМЕНИ на реальные ключи: Firebase Console → Project Settings → Your apps → Web app
     const firebaseConfig = {
         apiKey: "ТВОЙ_API_KEY",
         authDomain: "nova-80fea.firebaseapp.com",
@@ -309,233 +302,171 @@
         messagingSenderId: "ТВОЙ_SENDER_ID",
         appId: "ТВОЙ_APP_ID"
     };
-    
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
-    
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.database();
+    let currentName = '';
 
-    let currentUser = null;
-    let isFirstLogin = false;
-
-    // Проверка авторизации при загрузке
+    // Слушаем статус авторизации — ИСКЛЮЧИТЕЛЬНО Firebase
     auth.onAuthStateChanged(async (user) => {
-        if (user) {
-            currentUser = user;
-            // Проверяем, первый ли это вход
-            const userRef = db.ref('users/' + user.uid);
-            const snapshot = await userRef.once('value');
-            
-            if (!snapshot.exists()) {
-                isFirstLogin = true;
-            }
-            
-            showMainApp();
-        } else {
-            showLoginScreen();
+        if (!user) { showLogin(); return; }
+
+        const snap = await db.ref('users/' + user.uid).once('value');
+        const data = snap.val();
+
+        if (!data || !data.name) {
+            // Первый вход сотрудника — спрашиваем имя
+            document.getElementById('nameModal').classList.add('active');
+            return;
         }
+
+        currentName = data.name;
+        await enterApp(user.uid, data);
     });
 
-    function showLoginScreen() {
-        document.getElementById('loginScreen').style.display = 'flex';
-        document.getElementById('appScreen').classList.remove('active');
+    async function saveName() {
+        const name = document.getElementById('nameInput').value.trim();
+        if (name.length < 2) return;
+        const user = auth.currentUser;
+        await db.ref('users/' + user.uid).set({
+            name: name,
+            email: user.email,
+            role: 'employee',
+            firstLogin: true,
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+        document.getElementById('nameModal').classList.remove('active');
+        currentName = name;
+        await enterApp(user.uid, { name, firstLogin: true });
     }
 
-    function switchTab(tab) {
-        const tabs = document.querySelectorAll('.tab-btn');
-        tabs.forEach(t => t.classList.remove('active'));
-        
-        if (tab === 'login') {
-            tabs[0].classList.add('active');
-            document.getElementById('loginForm').style.display = 'block';
-            document.getElementById('registerForm').style.display = 'none';
-        } else {
-            tabs[1].classList.add('active');
-            document.getElementById('loginForm').style.display = 'none';
-            document.getElementById('registerForm').style.display = 'block';
+    async function enterApp(uid, data) {
+        showNone();
+        // Приветственный экран при ПЕРВОМ входе
+        if (data.firstLogin) {
+            document.getElementById('welcomeText').textContent = getTimeGreeting();
+            document.getElementById('welcomeName').textContent = data.name;
+            document.getElementById('welcomeScreen').classList.add('active');
+            setTimeout(() => document.getElementById('welcomeScreen').classList.remove('active'), 3200);
+            await db.ref('users/' + uid).update({ firstLogin: false });
+            await new Promise(r => setTimeout(r, 3400));
         }
-    }
-
-    async function login() {
-        const email = document.getElementById('loginEmail').value;
-        const password = document.getElementById('loginPassword').value;
-        const errorDiv = document.getElementById('loginError');
-        
-        if (!email || !password) {
-            errorDiv.textContent = 'Заполните все поля';
-            return;
-        }
-        
-        try {
-            await auth.signInWithEmailAndPassword(email, password);
-            errorDiv.textContent = '';
-        } catch (error) {
-            errorDiv.textContent = getErrorMessage(error.code);
-        }
-    }
-
-    async function register() {
-        const name = document.getElementById('regName').value.trim();
-        const email = document.getElementById('regEmail').value;
-        const password = document.getElementById('regPassword').value;
-        const errorDiv = document.getElementById('registerError');
-        
-        if (!name || !email || !password) {
-            errorDiv.textContent = 'Заполните все поля';
-            return;
-        }
-        
-        if (password.length < 6) {
-            errorDiv.textContent = 'Пароль минимум 6 символов';
-            return;
-        }
-        
-        try {
-            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-            // Сохраняем имя в Firebase
-            await db.ref('users/' + userCredential.user.uid).set({
-                name: name,
-                email: email,
-                createdAt: firebase.database.ServerValue.TIMESTAMP,
-                firstLogin: true
-            });
-            errorDiv.textContent = '';
-        } catch (error) {
-            errorDiv.textContent = getErrorMessage(error.code);
-        }
-    }
-
-    function logout() {
-        auth.signOut();
-    }
-
-    async function showMainApp() {
-        document.getElementById('loginScreen').style.display = 'none';
-        
-        // Получаем имя пользователя
-        const userRef = db.ref('users/' + currentUser.uid);
-        const snapshot = await userRef.once('value');
-        const userData = snapshot.val();
-        const userName = userData?.name || 'Сотрудник';
-        
-        // Если первый вход - показываем приветствие
-        if (isFirstLogin && userData?.firstLogin) {
-            await showWelcomeScreen(userName);
-            // Отмечаем, что приветствие показано
-            await userRef.update({ firstLogin: false });
-            isFirstLogin = false;
-        }
-        
-        // Обновляем приветствие в шапке
-        updateGreeting(userName);
-        
+        document.getElementById('greetingText').textContent = getTimeGreeting() + ', ' + data.name;
+        updateMoscowTime();
+        setInterval(updateMoscowTime, 60000);
         document.getElementById('appScreen').classList.add('active');
         loadApps();
     }
 
-    async function showWelcomeScreen(userName) {
-        const welcomeScreen = document.getElementById('welcomeScreen');
-        const greeting = getTimeGreeting();
-        
-        document.getElementById('welcomeText').textContent = greeting;
-        document.getElementById('welcomeName').textContent = userName;
-        
-        welcomeScreen.classList.add('active');
-        
-        // Показываем 3 секунды
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        
-        welcomeScreen.classList.remove('active');
+    function login() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const err = document.getElementById('loginError');
+        const btn = document.getElementById('loginBtn');
+        err.textContent = '';
+        if (!email || !password) { err.textContent = 'Заполните email и пароль'; return; }
+        btn.disabled = true;
+        auth.signInWithEmailAndPassword(email, password)
+            .catch(e => { err.textContent = friendlyError(e.code); })
+            .finally(() => btn.disabled = false);
     }
 
-    function updateGreeting(userName) {
-        const greeting = getTimeGreeting();
-        document.getElementById('greetingText').textContent = `${greeting}, ${userName}`;
-        
-        // Обновляем время по МСК
-        updateMoscowTime();
-        setInterval(updateMoscowTime, 60000); // Обновляем каждую минуту
+    function friendlyError(code) {
+        const m = {
+            'auth/user-not-found': 'Учётной записи нет. Обратитесь к администратору.',
+            'auth/wrong-password': 'Неверный пароль',
+            'auth/invalid-email': 'Некорректный email',
+            'auth/too-many-requests': 'Слишком много попыток. Подождите.'
+        };
+        return m[code] || 'Ошибка входа. Доступ выдают только администраторы.';
     }
 
-    function updateMoscowTime() {
+    function logout() { auth.signOut(); showLogin(); }
+    function showLogin() { showNone(); document.getElementById('loginScreen').style.display = 'flex'; }
+    function showNone() { document.getElementById('loginScreen').style.display = 'none'; document.getElementById('appScreen').classList.remove('active'); }
+
+    // ================== ВРЕМЯ МСК ==================
+    function mskNow() {
         const now = new Date();
-        // МСК = UTC+3
-        const mskOffset = 3 * 60; // в минутах
-        const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-        const mskTime = new Date(utc + (mskOffset * 60000));
-        
-        const hours = mskTime.getHours().toString().padStart(2, '0');
-        const minutes = mskTime.getMinutes().toString().padStart(2, '0');
-        
-        document.getElementById('greetingTime').textContent = `Москва, ${hours}:${minutes}`;
+        return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 3 * 3600000);
     }
-
     function getTimeGreeting() {
-        const now = new Date();
-        const mskOffset = 3 * 60;
-        const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-        const mskTime = new Date(utc + (mskOffset * 60000));
-        const hour = mskTime.getHours();
-        
-        if (hour >= 5 && hour < 12) return 'Доброе утро';
-        if (hour >= 12 && hour < 17) return 'Добрый день';
-        if (hour >= 17 && hour < 22) return 'Добрый вечер';
+        const h = mskNow().getHours();
+        if (h >= 5 && h < 12) return 'Доброе утро';
+        if (h >= 12 && h < 18) return 'Добрый день';
+        if (h >= 18 && h < 23) return 'Добрый вечер';
         return 'Доброй ночи';
     }
-
-    function getErrorMessage(code) {
-        const errors = {
-            'auth/email-already-in-use': 'Этот email уже зарегистрирован',
-            'auth/invalid-email': 'Некорректный email',
-            'auth/weak-password': 'Пароль слишком простой',
-            'auth/user-not-found': 'Пользователь не найден',
-            'auth/wrong-password': 'Неверный пароль'
-        };
-        return errors[code] || 'Ошибка авторизации';
+    function updateMoscowTime() {
+        const t = mskNow();
+        document.getElementById('greetingTime').textContent =
+            'Москва, ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
     }
 
+    // ================== СПИСОК ПРИЛОЖЕНИЙ ==================
     function loadApps() {
         const grid = document.getElementById('appGrid');
-        db.ref('apps').on('value', (snapshot) => {
+        db.ref('apps').on('value', snap => {
             grid.innerHTML = '';
-            const apps = snapshot.val();
-            
-            if (!apps) {
-                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--muted);">Нет доступных приложений</div>';
-                return;
-            }
-
-            Object.keys(apps).forEach(key => {
-                const app = apps[key];
+            const apps = snap.val();
+            if (!apps) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">Нет приложений в Firebase</div>'; return; }
+            Object.keys(apps).forEach(k => {
+                const app = apps[k];
                 if (app.active) {
-                    const card = document.createElement('div');
-                    card.className = 'app-card';
-                    card.innerHTML = `
-                        <img src="${app.iconUrl || 'https://via.placeholder.com/60'}" class="app-icon">
+                    const c = document.createElement('div');
+                    c.className = 'app-card';
+                    c.innerHTML = `
+                        <img src="${app.iconUrl || ''}" class="app-icon">
                         <div class="app-name">${app.name}</div>
                         <div class="app-desc">${app.description || ''}</div>
-                        <button class="install-btn" onclick="startInstall('${app.fileName}')">Установить</button>
-                    `;
-                    grid.appendChild(card);
+                        <button class="install-btn" onclick="startInstall('${app.name}','${app.fileName}','${app.iconUrl || ''}')">Установить</button>`;
+                    grid.appendChild(c);
                 }
             });
         });
     }
 
-    function startInstall(fileName) {
-        alert(`Начинаем установку ${fileName}\n\nВ полной версии здесь будет анимация процесса установки.`);
+    // ================== АНИМАЦИЯ «УСТАНОВКА» ==================
+    let installTimer = null;
+    function startInstall(name, file, icon) {
+        document.getElementById('modalIcon').src = icon;
+        document.getElementById('installModal').classList.add('active');
+        document.getElementById('closeBtn').classList.remove('show');
+        for (let i = 1; i <= 5; i++) setStep(i, '');
+        setStep(1, 'active');
+        setProgress(15, 'Соединение с сервером...');
+        let step = 1;
+        clearInterval(installTimer);
+        installTimer = setInterval(() => {
+            step++;
+            if (step > 5) {
+                clearInterval(installTimer);
+                setProgress(100, '✅ ' + name + ' установлен');
+                document.getElementById('closeBtn').classList.add('show');
+                // пишем в историю установок Firebase
+                db.ref('installs/' + Date.now()).set({
+                    app: name, file: file, by: currentName,
+                    at: firebase.database.ServerValue.TIMESTAMP
+                });
+                return;
+            }
+            setStep(step - 1, 'done');
+            setStep(step, 'active');
+            const p = step * 18 + 5;
+            const labels = ['', 'Соединение с сервером...', 'Скачивание приложения... ' + (p - 10) + '%', 'Проверка подписи Feather...', 'Установка на устройство...', 'Почти готово...'];
+            setProgress(Math.min(p, 95), labels[step]);
+        }, 1200);
     }
+    function setStep(n, cls) {
+        const el = document.getElementById('step' + n);
+        el.className = 'step ' + cls;
+        el.querySelector('.step-icon').textContent = cls === 'done' ? '✓' : n;
+    }
+    function setProgress(p, text) {
+        document.getElementById('progressFill').style.width = p + '%';
+        document.getElementById('statusText').textContent = text;
+    }
+    function closeModal() { document.getElementById('installModal').classList.remove('active'); clearInterval(installTimer); }
 </script>
-
 </body>
 </html>
-    "install_tasks": {
-      ".read": "auth != null",
-      "$taskId": {
-        ".write": "auth != null"
-      }
-    }
-  }
-}
