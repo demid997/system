@@ -339,7 +339,7 @@ if (auth) {
 // ============================================================
 // ФУНКЦИИ ВХОДА / ВЫХОДА (глобальные, для onclick)
 // ============================================================
-function doLogin() {
+function login() {
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const errEl = document.getElementById('loginError');
@@ -362,7 +362,7 @@ function doLogin() {
         .finally(() => { btn.disabled = false; });
 }
 
-function doLogout() {
+function logout() {
     if (auth) auth.signOut();
     showLogin();
 }
