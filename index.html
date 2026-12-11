@@ -11,7 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-:root{--g:#21a038;--gr:linear-gradient(135deg,#21a038 0%,#00b956 100%);--bg:#f2f3f5;--card:#fff;--t:#1a1a1a;--m:#828282;--b:#e5e5e5;--shadow:0 2px 12px rgba(0,0,0,.06)}
+:root{--g:#21a038;--gr:linear-gradient(135deg,#21a038 0%,#00b956 100%);--bg:#f2f3f5;--card:#fff;--t:#1a1a1a;--m:#828282;--b:#e5e5e5;--shadow:0 2px 12px rgba(0,0,0,.06);--red:#e53935}
 [data-theme="dark"]{--bg:#0a0a0a;--card:#1c1c1e;--t:#fff;--m:#8e8e93;--b:#2c2c2e;--shadow:0 2px 12px rgba(0,0,0,.3)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;background:var(--bg);margin:0;color:var(--t);min-height:100vh;transition:background .3s,color .3s}
@@ -24,17 +24,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;ba
 .t2{font-size:13px;color:var(--m);margin-bottom:26px}
 .ig{margin-bottom:14px;text-align:left}
 .il{font-size:13px;font-weight:600;margin-bottom:6px;display:block}
-.if{width:100%;padding:14px 16px;border:2px solid var(--b);border-radius:14px;font-size:16px;outline:none;background:#fff}
+.if{width:100%;padding:14px 16px;border:2px solid var(--b);border-radius:14px;font-size:16px;outline:none;background:#fff;color:#1a1a1a}
 .if:focus{border-color:var(--g)}
 .btn{background:var(--gr);color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:700;width:100%;cursor:pointer;margin-top:8px;box-shadow:0 8px 24px rgba(33,160,56,.35)}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.6}
-.err{color:#e53935;font-size:13px;margin-top:10px;min-height:18px}
+.btn-ghost{background:transparent;color:var(--g);border:2px solid var(--g);padding:12px;border-radius:14px;font-size:14px;font-weight:600;width:100%;cursor:pointer;margin-top:10px}
+.btn-ghost:active{background:rgba(33,160,56,.1)}
+.err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px;text-align:left;background:rgba(229,57,53,.08);padding:10px;border-radius:10px;display:none}
+.err.on{display:block}
+.ok{color:var(--g);font-size:13px;margin-top:10px;background:rgba(33,160,56,.08);padding:10px;border-radius:10px;display:none}
+.ok.on{display:block}
 .note{margin-top:18px;font-size:11px;color:var(--m)}
+.creds{background:#f8f9fa;border:1px dashed var(--g);border-radius:12px;padding:12px;margin-top:14px;font-size:12px;text-align:left;color:#1a1a1a}
+.creds b{color:var(--g)}
 .nm{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
 .nm.on{display:flex}
 .nmc{background:#fff;border-radius:24px;padding:28px;width:100%;max-width:340px;text-align:center}
-.nmc h3{margin:0 0 6px;font-size:19px}
+.nmc h3{margin:0 0 6px;font-size:19px;color:#1a1a1a}
 .nmc p{margin:0 0 18px;color:var(--m);font-size:14px}
 .wl{position:fixed;inset:0;background:var(--gr);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9998;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
 .wl.on{opacity:1;visibility:visible}
@@ -63,7 +70,7 @@ h1{margin:0;font-size:18px;font-weight:700}
 .cat-btn{background:var(--card);border:2px solid var(--b);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--t)}
 .cat-btn.active{background:var(--g);color:#fff;border-color:var(--g)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px}
-.ac{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:var(--shadow);transition:transform .15s}
+.ac{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:var(--shadow);transition:transform .15s;position:relative}
 .ac:active{transform:scale(.96)}
 .ai{width:60px;height:60px;border-radius:14px;margin-bottom:12px;background:#f0f0f0;object-fit:cover}
 .an{font-weight:600;font-size:14px;margin-bottom:4px}
@@ -77,14 +84,14 @@ h1{margin:0;font-size:18px;font-weight:700}
 .history{background:var(--card);border-radius:16px;padding:16px;margin-top:20px;box-shadow:var(--shadow)}
 .history-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--b)}
 .history-item:last-child{border-bottom:none}
-.history-icon{width:40px;height:40px;border-radius:10px;background:#f0f0f0}
+.history-icon{width:40px;height:40px;border-radius:10px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:18px}
 .history-info{flex:1}
 .history-name{font-weight:600;font-size:14px}
 .history-time{font-size:11px;color:var(--m)}
 .md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center}
 .md.on{display:flex}
-.mdc{background:#fff;width:90%;max-width:400px;border-radius:24px;padding:30px;text-align:center}
-.mil{width:80px;height:80px;border-radius:20px;margin:0 auto 20px;background:#f0f0f0}
+.mdc{background:#fff;width:90%;max-width:400px;border-radius:24px;padding:30px;text-align:center;color:#1a1a1a}
+.mil{width:80px;height:80px;border-radius:20px;margin:0 auto 20px;background:#f0f0f0;object-fit:cover}
 .sxt{font-size:18px;font-weight:600;margin-bottom:20px}
 .pb{width:100%;height:8px;background:#e0e0e0;border-radius:4px;overflow:hidden;margin-bottom:20px}
 .pf{height:100%;background:var(--gr);width:0%;transition:width .5s ease}
@@ -98,9 +105,9 @@ h1{margin:0;font-size:18px;font-weight:700}
 @keyframes pu{50%{transform:scale(1.15)}}
 .cb{background:var(--g);color:#fff;border:none;padding:14px;border-radius:12px;width:100%;font-size:16px;font-weight:600;margin-top:10px;cursor:pointer;display:none}
 .cb.on{display:block}
-.theme-toggle{position:fixed;bottom:20px;right:20px;width:50px;height:50px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:100}
-.notification{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 24px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:10000;animation:slideDown .3s ease}
-@keyframes slideDown{from{transform:translateX(-50%) translateY(-100%)}to{transform:translateX(-50%) translateY(0)}}
+.theme-toggle{position:fixed;bottom:20px;right:20px;width:50px;height:50px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:100;font-size:22px}
+.notification{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 24px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:10000;animation:sd .3s ease;font-size:14px;font-weight:600;max-width:90%}
+@keyframes sd{from{transform:translateX(-50%) translateY(-100%)}to{transform:translateX(-50%) translateY(0)}}
 .profile-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
 .profile-modal.on{display:flex}
 .profile-card{background:var(--card);border-radius:24px;padding:28px;width:100%;max-width:340px;text-align:center}
@@ -111,6 +118,8 @@ h1{margin:0;font-size:18px;font-weight:700}
 .profile-stat{background:var(--bg);padding:12px;border-radius:12px}
 .profile-stat-num{font-size:20px;font-weight:700;color:var(--g)}
 .profile-stat-label{font-size:11px;color:var(--m)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -120,11 +129,19 @@ h1{margin:0;font-size:18px;font-weight:700}
 <div class="logo">С</div>
 <div class="t1">Сбербанк</div>
 <div class="t2">Корпоративный установщик · NOVA</div>
-<div class="ig"><label class="il">Рабочий Email</label><input type="email" id="loginEmail" class="if" placeholder="employee@sberbank.ru"></div>
-<div class="ig"><label class="il">Пароль</label><input type="password" id="loginPassword" class="if" placeholder="••••••••"></div>
+<div class="ig"><label class="il">Рабочий Email</label><input type="email" id="loginEmail" class="if" placeholder="admin@nova.ru" value="admin@nova.ru"></div>
+<div class="ig"><label class="il">Пароль</label><input type="password" id="loginPassword" class="if" placeholder="••••••••" value="nova2026"></div>
 <button class="btn" id="loginBtn" onclick="login()">Войти в систему</button>
+<button class="btn-ghost" onclick="guestLogin()">Войти как гость (без Firebase)</button>
 <div id="loginError" class="err"></div>
-<div class="note">Доступ только для сотрудников. Учётные записи выдаёт администратор.</div>
+<div id="loginOk" class="ok"></div>
+<div class="creds">
+<b>Учётка по умолчанию:</b><br>
+Email: <b>admin@nova.ru</b><br>
+Пароль: <b>nova2026</b><br>
+<i>Создаётся автоматически при первом запуске.</i>
+</div>
+<div class="note">Доступ только для сотрудников.</div>
 </div>
 </div>
 
@@ -161,18 +178,9 @@ h1{margin:0;font-size:18px;font-weight:700}
 
 <div class="con">
 <div class="stats">
-<div class="stat-card">
-<div class="stat-num" id="statApps">0</div>
-<div class="stat-label">Приложений</div>
-</div>
-<div class="stat-card">
-<div class="stat-num" id="statInstalls">0</div>
-<div class="stat-label">Установок</div>
-</div>
-<div class="stat-card">
-<div class="stat-num" id="statToday">0</div>
-<div class="stat-label">Сегодня</div>
-</div>
+<div class="stat-card"><div class="stat-num" id="statApps">0</div><div class="stat-label">Приложений</div></div>
+<div class="stat-card"><div class="stat-num" id="statInstalls">0</div><div class="stat-label">Установок</div></div>
+<div class="stat-card"><div class="stat-num" id="statToday">0</div><div class="stat-label">Сегодня</div></div>
 </div>
 
 <div class="search-bar">
@@ -181,12 +189,12 @@ h1{margin:0;font-size:18px;font-weight:700}
 </div>
 
 <div class="categories" id="categories">
-<button class="cat-btn active" onclick="filterByCategory('all')">Все</button>
-<button class="cat-btn" onclick="filterByCategory('finance')">Финансы</button>
-<button class="cat-btn" onclick="filterByCategory('games')">Игры</button>
-<button class="cat-btn" onclick="filterByCategory('social')">Соцсети</button>
-<button class="cat-btn" onclick="filterByCategory('work')">Работа</button>
-<button class="cat-btn" onclick="filterByCategory('other')">Другое</button>
+<button class="cat-btn active" onclick="filterByCategory('all',this)">Все</button>
+<button class="cat-btn" onclick="filterByCategory('finance',this)">Финансы</button>
+<button class="cat-btn" onclick="filterByCategory('games',this)">Игры</button>
+<button class="cat-btn" onclick="filterByCategory('social',this)">Соцсети</button>
+<button class="cat-btn" onclick="filterByCategory('work',this)">Работа</button>
+<button class="cat-btn" onclick="filterByCategory('other',this)">Другое</button>
 </div>
 
 <div class="sec">Доступные сервисы</div>
@@ -221,14 +229,8 @@ h1{margin:0;font-size:18px;font-weight:700}
 <div class="profile-name" id="profileName">Сотрудник</div>
 <div class="profile-email" id="profileEmail">email@example.com</div>
 <div class="profile-stats">
-<div class="profile-stat">
-<div class="profile-stat-num" id="profileInstalls">0</div>
-<div class="profile-stat-label">Установок</div>
-</div>
-<div class="profile-stat">
-<div class="profile-stat-num" id="profileDays">0</div>
-<div class="profile-stat-label">Дней в системе</div>
-</div>
+<div class="profile-stat"><div class="profile-stat-num" id="profileInstalls">0</div><div class="profile-stat-label">Установок</div></div>
+<div class="profile-stat"><div class="profile-stat-num" id="profileDays">0</div><div class="profile-stat-label">Дней в системе</div></div>
 </div>
 <button class="btn" onclick="closeProfile()">Закрыть</button>
 </div>
@@ -237,6 +239,7 @@ h1{margin:0;font-size:18px;font-weight:700}
 <div class="theme-toggle" onclick="toggleTheme()">🌙</div>
 
 <script>
+// ============ FIREBASE CONFIG ============
 var firebaseConfig = {
     apiKey: "AIzaSyB0_F22gtE_Dn5MQM1mdPqqpFsBmUZgojY",
     authDomain: "nova-80fea.firebaseapp.com",
@@ -247,9 +250,12 @@ var firebaseConfig = {
     appId: "1:147574602394:web:164e0f02011e9675447d23"
 };
 
-firebase.initializeApp(firebaseConfig);
-var auth = firebase.auth();
-var db = firebase.database();
+var DEMO_EMAIL = "admin@nova.ru";
+var DEMO_PASS = "nova2026";
+
+var auth, db;
+var firebaseReady = false;
+var demoMode = false;
 var currentName = '';
 var currentUserData = null;
 var installTimer = null;
@@ -257,38 +263,261 @@ var allApps = [];
 var currentCategory = 'all';
 var currentSearch = '';
 
-console.log('SCRIPT LOADED OK');
+// Инициализация Firebase с защитой
+try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.database();
+    firebaseReady = true;
+    console.log('✅ Firebase OK');
+} catch(e) {
+    console.error('❌ Firebase init error:', e);
+    showErr('Firebase не инициализирован: ' + e.message);
+}
 
+// ============ BOOTSTRAP: СОЗДАЁТ ПОЛЬЗОВАТЕЛЯ ПРИ ПЕРВОМ ЗАПУСКЕ ============
+function bootstrapUser() {
+    if (!firebaseReady || demoMode) return;
+    auth.fetchSignInMethodsForEmail(DEMO_EMAIL).then(function(methods) {
+        if (!methods || methods.length === 0) {
+            console.log('🔧 Создаю пользователя admin@nova.ru...');
+            return auth.createUserWithEmailAndPassword(DEMO_EMAIL, DEMO_PASS).then(function(cred) {
+                return db.ref('users/' + cred.user.uid).set({
+                    name: 'Администратор',
+                    email: DEMO_EMAIL,
+                    role: 'admin',
+                    firstLogin: true,
+                    createdAt: firebase.database.ServerValue.TIMESTAMP
+                });
+            }).then(function() {
+                auth.signOut();
+                showOk('✅ Пользователь создан: ' + DEMO_EMAIL + ' / ' + DEMO_PASS);
+                console.log('✅ Bootstrap OK');
+            });
+        } else {
+            console.log('ℹ️ Пользователь уже существует');
+        }
+    }).catch(function(e) {
+        console.warn('Bootstrap skip:', e.code, e.message);
+        if (e.code === 'auth/operation-not-allowed') {
+            showErr('⚠️ Включи Email/Password в Firebase Console → Authentication → Sign-in method → Email/Password → Enable → Save. Это ОДИН переключатель.');
+        }
+    });
+}
+
+// Запускаем bootstrap через 1 сек после загрузки
+setTimeout(bootstrapUser, 1000);
+
+// ============ UI HELPERS ============
+function showErr(t) {
+    var e = document.getElementById('loginError');
+    e.textContent = t; e.classList.add('on');
+    document.getElementById('loginOk').classList.remove('on');
+}
+function showOk(t) {
+    var e = document.getElementById('loginOk');
+    e.textContent = t; e.classList.add('on');
+    document.getElementById('loginError').classList.remove('on');
+}
+function clearMsgs() {
+    document.getElementById('loginError').classList.remove('on');
+    document.getElementById('loginOk').classList.remove('on');
+}
+
+// ============ LOGIN ============
 window.login = function() {
+    clearMsgs();
     var email = document.getElementById('loginEmail').value.trim();
     var password = document.getElementById('loginPassword').value;
-    var err = document.getElementById('loginError');
     var btn = document.getElementById('loginBtn');
-    err.textContent = '';
-    if (!email || !password) { err.textContent = 'Заполните email и пароль'; return; }
+    
+    if (!email || !password) { showErr('Заполните email и пароль'); return; }
+    if (!firebaseReady) { showErr('Firebase не подключён. Используй "Войти как гость".'); return; }
+    
     btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Вход...';
+    
     auth.signInWithEmailAndPassword(email, password)
-        .catch(function(e){ err.textContent = friendlyError(e.code); })
-        .finally(function(){ btn.disabled = false; });
+        .then(function() {
+            showOk('✅ Вход выполнен');
+        })
+        .catch(function(e) {
+            var msg = friendlyError(e.code);
+            showErr(msg);
+            console.error('Login error:', e.code, e.message);
+        })
+        .finally(function() {
+            btn.disabled = false;
+            btn.textContent = 'Войти в систему';
+        });
 };
 
-window.logout = function() { auth.signOut(); showLogin(); };
+window.guestLogin = function() {
+    demoMode = true;
+    currentName = 'Гость';
+    currentUserData = { name: 'Гость', email: 'guest@demo', createdAt: Date.now() };
+    document.getElementById('loginScreen').style.display = 'none';
+    initApp(currentUserData);
+    showNotification('Демо-режим: данные не сохраняются в Firebase');
+};
 
+window.logout = function() {
+    if (auth && !demoMode) auth.signOut();
+    demoMode = false;
+    showLogin();
+};
+
+// ============ NAME MODAL ============
 window.saveName = function() {
     var name = document.getElementById('nameInput').value.trim();
-    if (name.length < 2) { alert('Введите имя'); return; }
+    if (name.length < 2) { alert('Введите имя (минимум 2 символа)'); return; }
     var user = auth.currentUser;
     if (!user) return;
     db.ref('users/' + user.uid).set({
         name: name, email: user.email, role: 'employee',
         firstLogin: true, createdAt: firebase.database.ServerValue.TIMESTAMP
-    }).then(function(){
+    }).then(function() {
         document.getElementById('nameModal').classList.remove('on');
         currentName = name;
-        enterApp(user.uid, { name: name, firstLogin: true });
+        enterApp(user.uid, { name: name, firstLogin: true, email: user.email, createdAt: Date.now() });
     });
 };
 
+// ============ AUTH STATE ============
+if (auth) {
+    auth.onAuthStateChanged(function(user) {
+        if (!user) { if (!demoMode) showLogin(); return; }
+        db.ref('users/' + user.uid).once('value').then(function(snap) {
+            var data = snap.val();
+            if (!data || !data.name) {
+                document.getElementById('nameModal').classList.add('on');
+                return;
+            }
+            currentName = data.name;
+            enterApp(user.uid, data);
+        }).catch(function(e) {
+            console.error('Auth state error:', e);
+            showErr('Ошибка загрузки профиля: ' + e.message);
+        });
+    });
+}
+
+// ============ ENTER APP ============
+function enterApp(uid, data) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('nameModal').classList.remove('on');
+    currentUserData = data;
+    
+    if (data.firstLogin) {
+        document.getElementById('welcomeText').textContent = getTimeGreeting();
+        document.getElementById('welcomeName').textContent = data.name;
+        document.getElementById('welcomeScreen').classList.add('on');
+        db.ref('users/' + uid).update({ firstLogin: false });
+        setTimeout(function() { document.getElementById('welcomeScreen').classList.remove('on'); }, 3200);
+        setTimeout(initApp, 3400);
+    } else {
+        initApp(data);
+    }
+}
+
+function initApp(data) {
+    currentName = data.name || 'Сотрудник';
+    document.getElementById('greetingText').textContent = getTimeGreeting() + ', ' + currentName;
+    updateMoscowTime();
+    setInterval(updateMoscowTime, 60000);
+    document.getElementById('appScreen').classList.add('on');
+    loadApps();
+    loadStats();
+    loadHistory();
+    var savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+}
+
+function showLogin() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('appScreen').classList.remove('on');
+}
+
+// ============ APPS ============
+function loadApps() {
+    var grid = document.getElementById('appGrid');
+    if (demoMode || !firebaseReady) {
+        allApps = getDemoApps();
+        document.getElementById('statApps').textContent = allApps.length;
+        renderApps();
+        return;
+    }
+    db.ref('apps').on('value', function(snap) {
+        var apps = snap.val();
+        allApps = [];
+        if (!apps) {
+            allApps = getDemoApps();
+        } else {
+            Object.keys(apps).forEach(function(k) {
+                var a = apps[k];
+                if (a.active) allApps.push(Object.assign({id:k}, a));
+            });
+        }
+        document.getElementById('statApps').textContent = allApps.length;
+        renderApps();
+    }, function(err) {
+        console.error('Apps load error:', err);
+        allApps = getDemoApps();
+        renderApps();
+    });
+}
+
+function getDemoApps() {
+    return [
+        { id:'shadow', name:'Shadow Fight 2', description:'Легендарный экшен', category:'games', badge:'Популярное',
+          iconUrl:'https://upload.wikimedia.org/wikipedia/ru/8/8a/Shadow_Fight_2_Icon.png',
+          fileUrl:'https://github.com/demid997/system/releases/download/v1.0/Shadow.Fight.2.v2.41.9.ipa', active:true },
+        { id:'sber', name:'СберБанк Онлайн', description:'Финансы и платежи', category:'finance', badge:'Новое',
+          iconUrl:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Sberbank_Logo.svg/200px-Sberbank_Logo.svg.png',
+          fileUrl:'', active:true }
+    ];
+}
+
+function renderApps() {
+    var grid = document.getElementById('appGrid');
+    grid.innerHTML = '';
+    var filtered = allApps.filter(function(app) {
+        var s = !currentSearch || (app.name||'').toLowerCase().includes(currentSearch) || (app.description||'').toLowerCase().includes(currentSearch);
+        var c = currentCategory === 'all' || app.category === currentCategory;
+        return s && c;
+    });
+    if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--m)">Ничего не найдено</div>';
+        return;
+    }
+    filtered.forEach(function(a) {
+        var c = document.createElement('div');
+        c.className = 'ac';
+        var html = '';
+        if (a.badge) html += '<div class="badge">' + a.badge + '</div>';
+        html += '<img src="'+(a.iconUrl||'')+'" class="ai" onerror="this.style.background=\'#ddd\'">';
+        html += '<div class="an">'+a.name+'</div>';
+        html += '<div class="ad">'+(a.description||'')+'</div>';
+        html += '<button class="ib">Установить</button>';
+        c.innerHTML = html;
+        c.querySelector('.ib').onclick = function() { startInstall(a.name, a.fileUrl || '', a.iconUrl || ''); };
+        grid.appendChild(c);
+    });
+}
+
+window.filterApps = function() {
+    currentSearch = document.getElementById('searchInput').value.toLowerCase();
+    renderApps();
+};
+
+window.filterByCategory = function(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    renderApps();
+};
+
+// ============ INSTALL ============
 window.startInstall = function(name, url, icon) {
     document.getElementById('modalIcon').src = icon;
     document.getElementById('installModal').classList.add('on');
@@ -298,17 +527,19 @@ window.startInstall = function(name, url, icon) {
     setProgress(15,'Подготовка к загрузке...');
     var step = 1;
     clearInterval(installTimer);
-    installTimer = setInterval(function(){
+    installTimer = setInterval(function() {
         step++;
         if (step > 5) {
             clearInterval(installTimer);
             setProgress(100,'✅ Загрузка началась!');
             document.getElementById('closeBtn').classList.add('on');
             if (url) window.location.href = url;
-            db.ref('installs/' + Date.now()).set({
-                app: name, url: url, by: currentName,
-                at: firebase.database.ServerValue.TIMESTAMP
-            });
+            if (firebaseReady && !demoMode) {
+                db.ref('installs/' + Date.now()).set({
+                    app: name, url: url, by: currentName,
+                    at: firebase.database.ServerValue.TIMESTAMP
+                });
+            }
             showNotification('Установка начата: ' + name);
             return;
         }
@@ -325,39 +556,6 @@ window.closeModal = function() {
     clearInterval(installTimer);
 };
 
-window.showProfile = function() {
-    if (!currentUserData) return;
-    document.getElementById('profileAvatar').textContent = currentName.charAt(0).toUpperCase();
-    document.getElementById('profileName').textContent = currentName;
-    document.getElementById('profileEmail').textContent = currentUserData.email || '';
-    document.getElementById('profileModal').classList.add('on');
-    loadProfileStats();
-};
-
-window.closeProfile = function() {
-    document.getElementById('profileModal').classList.remove('on');
-};
-
-window.filterApps = function() {
-    currentSearch = document.getElementById('searchInput').value.toLowerCase();
-    renderApps();
-};
-
-window.filterByCategory = function(cat) {
-    currentCategory = cat;
-    document.querySelectorAll('.cat-btn').forEach(function(btn){ btn.classList.remove('active'); });
-    event.target.classList.add('active');
-    renderApps();
-};
-
-window.toggleTheme = function() {
-    var current = document.documentElement.getAttribute('data-theme');
-    var newTheme = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-    showNotification('Тема изменена: ' + (newTheme === 'dark' ? 'тёмная' : 'светлая'));
-};
-
 function setStep(n, cls) {
     var el = document.getElementById('step'+n);
     if (!el) return;
@@ -365,42 +563,84 @@ function setStep(n, cls) {
     var ic = el.querySelector('.si');
     if (ic) ic.textContent = cls === 'd' ? '✓' : n;
 }
-
 function setProgress(p, t) {
     document.getElementById('progressFill').style.width = p + '%';
     document.getElementById('statusText').textContent = t;
 }
 
-function friendlyError(code) {
-    var m = {
-        'auth/user-not-found':'Учётной записи нет. Обратитесь к администратору.',
-        'auth/wrong-password':'Неверный пароль',
-        'auth/invalid-email':'Некорректный email',
-        'auth/invalid-credential':'Неверный email или пароль',
-        'auth/too-many-requests':'Слишком много попыток. Подождите.',
-        'auth/operation-not-allowed':'Включите Email/Password в Firebase Console'
-    };
-    return m[code] || 'Ошибка: ' + code;
+// ============ STATS & HISTORY ============
+function loadStats() {
+    if (demoMode || !firebaseReady) return;
+    db.ref('installs').on('value', function(snap) {
+        var installs = snap.val() || {};
+        var total = Object.keys(installs).length;
+        document.getElementById('statInstalls').textContent = total;
+        var today = new Date().toDateString();
+        var todayCount = 0;
+        Object.keys(installs).forEach(function(key) {
+            var inst = installs[key];
+            if (inst.at && new Date(inst.at).toDateString() === today) todayCount++;
+        });
+        document.getElementById('statToday').textContent = todayCount;
+    });
 }
 
-function showLogin() {
-    document.getElementById('loginScreen').style.display = 'flex';
-    document.getElementById('appScreen').classList.remove('on');
+function loadHistory() {
+    if (demoMode || !firebaseReady) return;
+    db.ref('installs').orderByChild('at').limitToLast(10).on('value', function(snap) {
+        var installs = snap.val();
+        if (!installs) { document.getElementById('historySection').style.display = 'none'; return; }
+        document.getElementById('historySection').style.display = 'block';
+        var list = document.getElementById('historyList');
+        list.innerHTML = '';
+        Object.keys(installs).reverse().forEach(function(key) {
+            var inst = installs[key];
+            var item = document.createElement('div');
+            item.className = 'history-item';
+            var time = inst.at ? new Date(inst.at).toLocaleString('ru-RU') : '';
+            item.innerHTML = '<div class="history-icon">📱</div><div class="history-info"><div class="history-name">'+(inst.app||'')+'</div><div class="history-time">'+time+' · '+(inst.by||'')+'</div></div>';
+            list.appendChild(item);
+        });
+    });
 }
 
-function showNotification(text) {
-    var notif = document.createElement('div');
-    notif.className = 'notification';
-    notif.textContent = text;
-    document.body.appendChild(notif);
-    setTimeout(function(){ notif.remove(); }, 3000);
+// ============ PROFILE ============
+window.showProfile = function() {
+    if (!currentUserData) return;
+    document.getElementById('profileAvatar').textContent = (currentName||'С').charAt(0).toUpperCase();
+    document.getElementById('profileName').textContent = currentName;
+    document.getElementById('profileEmail').textContent = currentUserData.email || '';
+    document.getElementById('profileModal').classList.add('on');
+    loadProfileStats();
+};
+window.closeProfile = function() { document.getElementById('profileModal').classList.remove('on'); };
+
+function loadProfileStats() {
+    if (demoMode || !firebaseReady || !currentUserData) return;
+    db.ref('installs').orderByChild('by').equalTo(currentName).once('value', function(snap) {
+        var installs = snap.val() || {};
+        document.getElementById('profileInstalls').textContent = Object.keys(installs).length;
+    });
+    if (currentUserData.createdAt) {
+        var days = Math.floor((Date.now() - currentUserData.createdAt) / 86400000);
+        document.getElementById('profileDays').textContent = days;
+    }
 }
+
+// ============ THEME & TIME ============
+window.toggleTheme = function() {
+    var cur = document.documentElement.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+    showNotification('Тема: ' + (next === 'dark' ? 'тёмная' : 'светлая'));
+};
 
 function mskNow() {
     var n = new Date();
     return new Date(n.getTime() + n.getTimezoneOffset()*60000 + 3*3600000);
 }
-
 function getTimeGreeting() {
     var h = mskNow().getHours();
     if (h>=5 && h<12) return 'Доброе утро';
@@ -408,163 +648,34 @@ function getTimeGreeting() {
     if (h>=18 && h<23) return 'Добрый вечер';
     return 'Доброй ночи';
 }
-
 function updateMoscowTime() {
     var t = mskNow();
     document.getElementById('greetingTime').textContent = 'Москва, ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
 }
 
-function enterApp(uid, data) {
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('nameModal').classList.remove('on');
-    currentUserData = data;
-    
-    if (data.firstLogin) {
-        document.getElementById('welcomeText').textContent = getTimeGreeting();
-        document.getElementById('welcomeName').textContent = data.name;
-        document.getElementById('welcomeScreen').classList.add('on');
-        db.ref('users/' + uid).update({ firstLogin: false });
-        setTimeout(function(){ document.getElementById('welcomeScreen').classList.remove('on'); }, 3200);
-        setTimeout(function(){
-            initApp(data);
-        }, 3400);
-    } else {
-        initApp(data);
-    }
+function showNotification(text) {
+    var n = document.createElement('div');
+    n.className = 'notification';
+    n.textContent = text;
+    document.body.appendChild(n);
+    setTimeout(function() { n.remove(); }, 3000);
 }
 
-function initApp(data) {
-    currentName = data.name;
-    document.getElementById('greetingText').textContent = getTimeGreeting() + ', ' + data.name;
-    updateMoscowTime();
-    setInterval(updateMoscowTime, 60000);
-    document.getElementById('appScreen').classList.add('on');
-    loadApps();
-    loadStats();
-    loadHistory();
-    
-    var savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
+function friendlyError(code) {
+    var m = {
+        'auth/operation-not-allowed': '⚠️ Включи Email/Password в Firebase Console → Authentication → Sign-in method → Email/Password → Enable → Save. Затем обнови страницу.',
+        'auth/user-not-found': 'Пользователь не найден. Нажми F5 — система создаст admin@nova.ru автоматически.',
+        'auth/wrong-password': 'Неверный пароль. По умолчанию: nova2026',
+        'auth/invalid-email': 'Некорректный email',
+        'auth/invalid-credential': 'Неверный email или пароль. По умолчанию: admin@nova.ru / nova2026',
+        'auth/too-many-requests': 'Слишком много попыток. Подожди 1 минуту.',
+        'auth/network-request-failed': 'Нет интернета или Firebase недоступен. Попробуй "Войти как гость".'
+    };
+    return m[code] || 'Ошибка: ' + code;
 }
 
-function loadApps() {
-    var grid = document.getElementById('appGrid');
-    db.ref('apps').on('value', function(snap){
-        grid.innerHTML = '';
-        var apps = snap.val();
-        allApps = [];
-        if (!apps) {
-            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--m)">Нет приложений</div>';
-            return;
-        }
-        Object.keys(apps).forEach(function(k){
-            var a = apps[k];
-            if (!a.active) return;
-            allApps.push({ id: k, ...a });
-        });
-        document.getElementById('statApps').textContent = allApps.length;
-        renderApps();
-    });
-}
-
-function renderApps() {
-    var grid = document.getElementById('appGrid');
-    grid.innerHTML = '';
-    var filtered = allApps.filter(function(app){
-        var matchSearch = !currentSearch || app.name.toLowerCase().includes(currentSearch) || (app.description||'').toLowerCase().includes(currentSearch);
-        var matchCat = currentCategory === 'all' || app.category === currentCategory;
-        return matchSearch && matchCat;
-    });
-    
-    if (filtered.length === 0) {
-        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--m)">Ничего не найдено</div>';
-        return;
-    }
-    
-    filtered.forEach(function(a){
-        var c = document.createElement('div');
-        c.className = 'ac';
-        c.style.position = 'relative';
-        var url = a.fileUrl || '';
-        if (a.badge) {
-            c.innerHTML += '<div class="badge">' + a.badge + '</div>';
-        }
-        c.innerHTML += '<img src="'+(a.iconUrl||'')+'" class="ai"><div class="an">'+a.name+'</div><div class="ad">'+(a.description||'')+'</div><button class="ib">Установить</button>';
-        c.querySelector('.ib').onclick = function(){ startInstall(a.name, url, a.iconUrl||''); };
-        grid.appendChild(c);
-    });
-}
-
-function loadStats() {
-    db.ref('installs').on('value', function(snap){
-        var installs = snap.val() || {};
-        var total = Object.keys(installs).length;
-        document.getElementById('statInstalls').textContent = total;
-        
-        var today = new Date().toDateString();
-        var todayCount = 0;
-        Object.keys(installs).forEach(function(key){
-            var inst = installs[key];
-            if (inst.at) {
-                var instDate = new Date(inst.at).toDateString();
-                if (instDate === today) todayCount++;
-            }
-        });
-        document.getElementById('statToday').textContent = todayCount;
-    });
-}
-
-function loadHistory() {
-    db.ref('installs').orderByChild('at').limitToLast(10).on('value', function(snap){
-        var installs = snap.val();
-        if (!installs) {
-            document.getElementById('historySection').style.display = 'none';
-            return;
-        }
-        document.getElementById('historySection').style.display = 'block';
-        var list = document.getElementById('historyList');
-        list.innerHTML = '';
-        var items = Object.keys(installs).reverse();
-        items.forEach(function(key){
-            var inst = installs[key];
-            var item = document.createElement('div');
-            item.className = 'history-item';
-            var time = inst.at ? new Date(inst.at).toLocaleString('ru-RU') : '';
-            item.innerHTML = '<div class="history-icon"></div><div class="history-info"><div class="history-name">'+inst.app+'</div><div class="history-time">'+time+' · '+inst.by+'</div></div>';
-            list.appendChild(item);
-        });
-    });
-}
-
-function loadProfileStats() {
-    if (!currentUserData) return;
-    db.ref('installs').orderByChild('by').equalTo(currentName).on('value', function(snap){
-        var installs = snap.val() || {};
-        var count = Object.keys(installs).length;
-        document.getElementById('profileInstalls').textContent = count;
-    });
-    
-    if (currentUserData.createdAt) {
-        var created = new Date(currentUserData.createdAt);
-        var days = Math.floor((Date.now() - created.getTime()) / (1000 * 60 * 60 * 24));
-        document.getElementById('profileDays').textContent = days;
-    }
-}
-
-auth.onAuthStateChanged(function(user){
-    if (!user) { showLogin(); return; }
-    db.ref('users/' + user.uid).once('value').then(function(snap){
-        var data = snap.val();
-        if (!data || !data.name) {
-            document.getElementById('nameModal').classList.add('on');
-            return;
-        }
-        currentName = data.name;
-        enterApp(user.uid, data);
-    });
-});
-
-document.addEventListener('keydown', function(e){
+// Enter в полях
+document.addEventListener('keydown', function(e) {
     if (e.key !== 'Enter') return;
     var ls = document.getElementById('loginScreen');
     if (ls.style.display !== 'none' && (e.target.id === 'loginPassword' || e.target.id === 'loginEmail')) { window.login(); }
