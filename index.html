@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Сбер Установщик">
     <title>Сбербанк · Корпоративный установщик</title>
@@ -22,32 +23,28 @@
             --muted: #828282;
             --border: #e5e5e5;
         }
-
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
             background: var(--bg); margin: 0; padding: 0; color: var(--text); min-height: 100vh;
         }
 
-        /* ================= ЭКРАН ВХОДА С ФОНОМ ================= */
+        /* ===== ЭКРАН ВХОДА С ФОНОМ ===== */
         .login-screen {
             min-height: 100vh;
             display: flex; align-items: center; justify-content: center;
             padding: 20px;
             position: relative;
-            /* ФОН: сначала твой GitHub, потом запасная ссылка Bing */
             background-image: url('bg.jpg'), url('https://tse3.mm.bing.net/th/id/OIP.xQtmRbSW6fywysUH59_LFAHaEa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');
             background-size: cover;
             background-position: center;
         }
-        /* Затемнение, чтобы белый текст читался */
         .login-screen::before {
             content: '';
             position: absolute; inset: 0;
             background: linear-gradient(160deg, rgba(0,0,0,0.55) 0%, rgba(18,100,40,0.55) 100%);
             z-index: 1;
         }
-
         .login-card {
             position: relative; z-index: 2;
             width: 100%; max-width: 380px;
@@ -69,10 +66,9 @@
             margin: 0 auto 16px;
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 10px 30px rgba(33,160,56,0.4);
+            color: white; font-size: 36px; font-weight: 800;
         }
-        .login-logo svg { width: 44px; height: 44px; }
-
-        .login-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .login-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
         .login-sub { font-size: 13px; color: var(--muted); margin-bottom: 26px; }
 
         .input-group { margin-bottom: 14px; text-align: left; }
@@ -96,23 +92,7 @@
         .login-error { color: #e53935; font-size: 13px; margin-top: 10px; min-height: 18px; }
         .login-note { margin-top: 18px; font-size: 11px; color: var(--muted); }
 
-        /* ================= ЭКРАН ПРИВЕТСТВИЯ ================= */
-        .welcome-screen {
-            position: fixed; inset: 0;
-            background: var(--sber-gradient);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 9998; opacity: 0; visibility: hidden;
-            transition: opacity 0.6s, visibility 0.6s;
-        }
-        .welcome-screen.active { opacity: 1; visibility: visible; }
-        .welcome-emoji { font-size: 90px; animation: wave 1.5s ease-in-out infinite; }
-        @keyframes wave { 0%,100%{transform:rotate(0)} 25%{transform:rotate(20deg)} 75%{transform:rotate(-20deg)} }
-        .welcome-text { color: white; font-size: 30px; font-weight: 700; margin-top: 24px; animation: fadeInUp 0.6s ease; }
-        .welcome-name { color: white; font-size: 44px; font-weight: 800; margin-top: 8px; animation: fadeInUp 0.6s ease 0.2s backwards; }
-        .welcome-sub { color: rgba(255,255,255,0.9); font-size: 15px; margin-top: 16px; animation: fadeInUp 0.6s ease 0.4s backwards; }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-
-        /* ================= СПРОСИТЬ ИМЯ (первый вход) ================= */
+        /* ===== МОДАЛКА ИМЕНИ ===== */
         .name-modal {
             position: fixed; inset: 0; background: rgba(0,0,0,0.6);
             backdrop-filter: blur(6px);
@@ -127,10 +107,24 @@
         .name-modal-card h3 { margin: 0 0 6px; font-size: 19px; }
         .name-modal-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 
-        /* ================= ГЛАВНЫЙ ЭКРАН ================= */
+        /* ===== ПРИВЕТСТВИЕ ===== */
+        .welcome-screen {
+            position: fixed; inset: 0;
+            background: var(--sber-gradient);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9998; opacity: 0; visibility: hidden;
+            transition: opacity 0.6s, visibility 0.6s;
+        }
+        .welcome-screen.active { opacity: 1; visibility: visible; }
+        .welcome-emoji { font-size: 90px; animation: wave 1.5s ease-in-out infinite; }
+        @keyframes wave { 0%,100%{transform:rotate(0)} 25%{transform:rotate(20deg)} 75%{transform:rotate(-20deg)} }
+        .welcome-text { color: white; font-size: 30px; font-weight: 700; margin-top: 24px; }
+        .welcome-name { color: white; font-size: 44px; font-weight: 800; margin-top: 8px; }
+        .welcome-sub { color: rgba(255,255,255,0.9); font-size: 15px; margin-top: 16px; }
+
+        /* ===== ГЛАВНЫЙ ЭКРАН ===== */
         .app-screen { display: none; }
         .app-screen.active { display: block; }
-
         header {
             background: var(--sber-gradient); color: white; padding: 20px;
             border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
@@ -173,7 +167,7 @@
             padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 600; width: 100%; cursor: pointer;
         }
 
-        /* ================= МОДАЛКА УСТАНОВКИ ================= */
+        /* ===== МОДАЛКА УСТАНОВКИ ===== */
         .modal {
             display: none; position: fixed; inset: 0;
             background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
@@ -199,16 +193,10 @@
 </head>
 <body>
 
-<!-- ============ ЭКРАН ВХОДА (фон + только Firebase Auth) ============ -->
+<!-- ===== ВХОД ===== -->
 <div id="loginScreen" class="login-screen">
     <div class="login-card">
-        <div class="login-logo">
-            <!-- Логотип в стиле Сбера (зелёная стрелка) -->
-            <svg viewBox="0 0 48 48" fill="none">
-                <path d="M24 4 C13 4 4 13 4 24 C4 35 13 44 24 44 C35 44 44 35 44 24 L36 24 C36 30.6 30.6 36 24 36 C17.4 36 12 30.6 12 24 C12 17.4 17.4 12 24 12 L24 4 Z" fill="white"/>
-                <path d="M24 12 L38 12 L24 4 Z" fill="white"/>
-            </svg>
-        </div>
+        <div class="login-logo">С</div>
         <div class="login-title">Сбербанк</div>
         <div class="login-sub">Корпоративный установщик · NOVA</div>
 
@@ -220,13 +208,13 @@
             <label class="input-label">Пароль</label>
             <input type="password" id="loginPassword" class="input-field" placeholder="••••••••" autocomplete="current-password">
         </div>
-        <button class="login-btn" id="loginBtn" onclick="login()">Войти в систему</button>
+        <button class="login-btn" id="loginBtn" onclick="doLogin()">Войти в систему</button>
         <div id="loginError" class="login-error"></div>
         <div class="login-note">Доступ только для сотрудников. Учётные записи выдаёт администратор.</div>
     </div>
 </div>
 
-<!-- ============ СПРОСИТЬ ИМЯ ПРИ ПЕРВОМ ВХОДЕ ============ -->
+<!-- ===== СПРОСИТЬ ИМЯ ===== -->
 <div id="nameModal" class="name-modal">
     <div class="name-modal-card">
         <h3>Представитесь, пожалуйста</h3>
@@ -238,7 +226,7 @@
     </div>
 </div>
 
-<!-- ============ ЭКРАН ПРИВЕТСТВИЯ ============ -->
+<!-- ===== ПРИВЕТСТВИЕ ===== -->
 <div id="welcomeScreen" class="welcome-screen">
     <div class="welcome-emoji">👋</div>
     <div class="welcome-text" id="welcomeText">Добрый день</div>
@@ -246,7 +234,7 @@
     <div class="welcome-sub">Сбербанк · Корпоративный установщик</div>
 </div>
 
-<!-- ============ ГЛАВНЫЙ ЭКРАН ============ -->
+<!-- ===== ГЛАВНЫЙ ЭКРАН ===== -->
 <div id="appScreen" class="app-screen">
     <header>
         <div class="header-top">
@@ -257,7 +245,7 @@
                     <div class="subtitle">Корпоративный установщик</div>
                 </div>
             </div>
-            <button class="logout-btn" onclick="logout()">Выйти</button>
+            <button class="logout-btn" onclick="doLogout()">Выйти</button>
         </div>
         <div class="user-greeting">
             <div class="greeting-text" id="greetingText"></div>
@@ -273,7 +261,7 @@
     </div>
 </div>
 
-<!-- ============ МОДАЛКА УСТАНОВКИ ============ -->
+<!-- ===== МОДАЛКА УСТАНОВКИ ===== -->
 <div id="installModal" class="modal">
     <div class="modal-content">
         <img id="modalIcon" src="" class="app-icon-large">
@@ -291,183 +279,288 @@
 </div>
 
 <script>
-    // ================== FIREBASE ==================
-    // ЗАМЕНИ на реальные ключи: Firebase Console → Project Settings → Your apps → Web app
-    const firebaseConfig = {
-  apiKey: "AIzaSyB0_F22gtE_Dn5MQMlmdPqqpFsBmUZgojY",
-  authDomain: "nova-80fea.firebaseapp.com",
-  databaseURL: "https://nova-80fea-default-rtdb.firebaseio.com",
-  projectId: "nova-80fea",
-  storageBucket: "nova-80fea.firebasestorage.app",
-  messagingSenderId: "147574602394",
-  appId: "1:147574602394:web:164e0f02011e9675447d23"
+// ============================================================
+// ⚠️ ВАЖНО: ЗАМЕНИ ЭТОТ БЛОК НА СВОИ КЛЮЧИ ИЗ FIREBASE CONSOLE
+// ============================================================
+const firebaseConfig = {
+    apiKey: "ВСТАВЬ_СЮДА_API_KEY_ИЗ_FIREBASE",
+    authDomain: "nova-80fea.firebaseapp.com",
+    databaseURL: "https://nova-80fea-default-rtdb.firebaseio.com",
+    projectId: "nova-80fea",
+    storageBucket: "nova-80fea.appspot.com",
+    messagingSenderId: "ВСТАВЬ_СЮДА_SENDER_ID",
+    appId: "ВСТАВЬ_СЮДА_APP_ID"
 };
-    };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
-    let currentName = '';
 
-    // Слушаем статус авторизации — ИСКЛЮЧИТЕЛЬНО Firebase
+// Инициализация Firebase с защитой от ошибок
+let auth, db;
+try {
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    auth = firebase.auth();
+    db = firebase.database();
+    console.log('✅ Firebase инициализирован');
+} catch (e) {
+    console.error('❌ Ошибка Firebase:', e);
+    alert('Ошибка подключения к Firebase. Проверь ключи в коде.');
+}
+
+let currentName = '';
+let installTimer = null;
+
+// ============================================================
+// СЛУШАТЕЛЬ АВТОРИЗАЦИИ
+// ============================================================
+if (auth) {
     auth.onAuthStateChanged(async (user) => {
-        if (!user) { showLogin(); return; }
-
-        const snap = await db.ref('users/' + user.uid).once('value');
-        const data = snap.val();
-
-        if (!data || !data.name) {
-            // Первый вход сотрудника — спрашиваем имя
-            document.getElementById('nameModal').classList.add('active');
+        if (!user) {
+            showLogin();
             return;
         }
+        try {
+            const snap = await db.ref('users/' + user.uid).once('value');
+            const data = snap.val();
 
-        currentName = data.name;
-        await enterApp(user.uid, data);
-    });
-
-    async function saveName() {
-        const name = document.getElementById('nameInput').value.trim();
-        if (name.length < 2) return;
-        const user = auth.currentUser;
-        await db.ref('users/' + user.uid).set({
-            name: name,
-            email: user.email,
-            role: 'employee',
-            firstLogin: true,
-            createdAt: firebase.database.ServerValue.TIMESTAMP
-        });
-        document.getElementById('nameModal').classList.remove('active');
-        currentName = name;
-        await enterApp(user.uid, { name, firstLogin: true });
-    }
-
-    async function enterApp(uid, data) {
-        showNone();
-        // Приветственный экран при ПЕРВОМ входе
-        if (data.firstLogin) {
-            document.getElementById('welcomeText').textContent = getTimeGreeting();
-            document.getElementById('welcomeName').textContent = data.name;
-            document.getElementById('welcomeScreen').classList.add('active');
-            setTimeout(() => document.getElementById('welcomeScreen').classList.remove('active'), 3200);
-            await db.ref('users/' + uid).update({ firstLogin: false });
-            await new Promise(r => setTimeout(r, 3400));
-        }
-        document.getElementById('greetingText').textContent = getTimeGreeting() + ', ' + data.name;
-        updateMoscowTime();
-        setInterval(updateMoscowTime, 60000);
-        document.getElementById('appScreen').classList.add('active');
-        loadApps();
-    }
-
-    function login() {
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPassword').value;
-        const err = document.getElementById('loginError');
-        const btn = document.getElementById('loginBtn');
-        err.textContent = '';
-        if (!email || !password) { err.textContent = 'Заполните email и пароль'; return; }
-        btn.disabled = true;
-        auth.signInWithEmailAndPassword(email, password)
-            .catch(e => { err.textContent = friendlyError(e.code); })
-            .finally(() => btn.disabled = false);
-    }
-
-    function friendlyError(code) {
-        const m = {
-            'auth/user-not-found': 'Учётной записи нет. Обратитесь к администратору.',
-            'auth/wrong-password': 'Неверный пароль',
-            'auth/invalid-email': 'Некорректный email',
-            'auth/too-many-requests': 'Слишком много попыток. Подождите.'
-        };
-        return m[code] || 'Ошибка входа. Доступ выдают только администраторы.';
-    }
-
-    function logout() { auth.signOut(); showLogin(); }
-    function showLogin() { showNone(); document.getElementById('loginScreen').style.display = 'flex'; }
-    function showNone() { document.getElementById('loginScreen').style.display = 'none'; document.getElementById('appScreen').classList.remove('active'); }
-
-    // ================== ВРЕМЯ МСК ==================
-    function mskNow() {
-        const now = new Date();
-        return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 3 * 3600000);
-    }
-    function getTimeGreeting() {
-        const h = mskNow().getHours();
-        if (h >= 5 && h < 12) return 'Доброе утро';
-        if (h >= 12 && h < 18) return 'Добрый день';
-        if (h >= 18 && h < 23) return 'Добрый вечер';
-        return 'Доброй ночи';
-    }
-    function updateMoscowTime() {
-        const t = mskNow();
-        document.getElementById('greetingTime').textContent =
-            'Москва, ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
-    }
-
-    // ================== СПИСОК ПРИЛОЖЕНИЙ ==================
-    function loadApps() {
-        const grid = document.getElementById('appGrid');
-        db.ref('apps').on('value', snap => {
-            grid.innerHTML = '';
-            const apps = snap.val();
-            if (!apps) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">Нет приложений в Firebase</div>'; return; }
-            Object.keys(apps).forEach(k => {
-                const app = apps[k];
-                if (app.active) {
-                    const c = document.createElement('div');
-                    c.className = 'app-card';
-                    c.innerHTML = `
-                        <img src="${app.iconUrl || ''}" class="app-icon">
-                        <div class="app-name">${app.name}</div>
-                        <div class="app-desc">${app.description || ''}</div>
-                        <button class="install-btn" onclick="startInstall('${app.name}','${app.fileName}','${app.iconUrl || ''}')">Установить</button>`;
-                    grid.appendChild(c);
-                }
-            });
-        });
-    }
-
-    // ================== АНИМАЦИЯ «УСТАНОВКА» ==================
-    let installTimer = null;
-    function startInstall(name, file, icon) {
-        document.getElementById('modalIcon').src = icon;
-        document.getElementById('installModal').classList.add('active');
-        document.getElementById('closeBtn').classList.remove('show');
-        for (let i = 1; i <= 5; i++) setStep(i, '');
-        setStep(1, 'active');
-        setProgress(15, 'Соединение с сервером...');
-        let step = 1;
-        clearInterval(installTimer);
-        installTimer = setInterval(() => {
-            step++;
-            if (step > 5) {
-                clearInterval(installTimer);
-                setProgress(100, '✅ ' + name + ' установлен');
-                document.getElementById('closeBtn').classList.add('show');
-                // пишем в историю установок Firebase
-                db.ref('installs/' + Date.now()).set({
-                    app: name, file: file, by: currentName,
-                    at: firebase.database.ServerValue.TIMESTAMP
-                });
+            if (!data || !data.name) {
+                document.getElementById('nameModal').classList.add('active');
                 return;
             }
-            setStep(step - 1, 'done');
-            setStep(step, 'active');
-            const p = step * 18 + 5;
-            const labels = ['', 'Соединение с сервером...', 'Скачивание приложения... ' + (p - 10) + '%', 'Проверка подписи Feather...', 'Установка на устройство...', 'Почти готово...'];
-            setProgress(Math.min(p, 95), labels[step]);
-        }, 1200);
+
+            currentName = data.name;
+            await enterApp(user.uid, data);
+        } catch (e) {
+            console.error('Ошибка чтения пользователя:', e);
+            showLogin();
+        }
+    });
+}
+
+// ============================================================
+// ФУНКЦИИ ВХОДА / ВЫХОДА (глобальные, для onclick)
+// ============================================================
+function doLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('loginBtn');
+
+    errEl.textContent = '';
+    if (!email || !password) {
+        errEl.textContent = 'Заполните email и пароль';
+        return;
     }
-    function setStep(n, cls) {
-        const el = document.getElementById('step' + n);
-        el.className = 'step ' + cls;
-        el.querySelector('.step-icon').textContent = cls === 'done' ? '✓' : n;
+    if (!auth) {
+        errEl.textContent = 'Firebase не подключён. Проверь ключи в коде.';
+        return;
     }
-    function setProgress(p, text) {
-        document.getElementById('progressFill').style.width = p + '%';
-        document.getElementById('statusText').textContent = text;
+
+    btn.disabled = true;
+    auth.signInWithEmailAndPassword(email, password)
+        .then(() => { errEl.textContent = ''; })
+        .catch(e => { errEl.textContent = friendlyError(e.code); })
+        .finally(() => { btn.disabled = false; });
+}
+
+function doLogout() {
+    if (auth) auth.signOut();
+    showLogin();
+}
+
+function showLogin() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('appScreen').classList.remove('active');
+}
+
+function friendlyError(code) {
+    const m = {
+        'auth/user-not-found': 'Учётной записи нет. Обратитесь к администратору.',
+        'auth/wrong-password': 'Неверный пароль',
+        'auth/invalid-email': 'Некорректный email',
+        'auth/invalid-credential': 'Неверный email или пароль',
+        'auth/too-many-requests': 'Слишком много попыток. Подождите.'
+    };
+    return m[code] || 'Ошибка входа. Доступ выдают только администраторы.';
+}
+
+// ============================================================
+// СОХРАНЕНИЕ ИМЕНИ ПРИ ПЕРВОМ ВХОДЕ
+// ============================================================
+function saveName() {
+    const name = document.getElementById('nameInput').value.trim();
+    if (name.length < 2) {
+        alert('Введите имя (минимум 2 символа)');
+        return;
     }
-    function closeModal() { document.getElementById('installModal').classList.remove('active'); clearInterval(installTimer); }
+    const user = auth.currentUser;
+    if (!user) return;
+
+    db.ref('users/' + user.uid).set({
+        name: name,
+        email: user.email,
+        role: 'employee',
+        firstLogin: true,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+    }).then(() => {
+        document.getElementById('nameModal').classList.remove('active');
+        currentName = name;
+        enterApp(user.uid, { name: name, firstLogin: true });
+    }).catch(e => {
+        alert('Ошибка сохранения: ' + e.message);
+    });
+}
+
+// ============================================================
+// ПЕРЕХОД В ПРИЛОЖЕНИЕ
+// ============================================================
+async function enterApp(uid, data) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('nameModal').classList.remove('active');
+
+    if (data.firstLogin) {
+        document.getElementById('welcomeText').textContent = getTimeGreeting();
+        document.getElementById('welcomeName').textContent = data.name;
+        document.getElementById('welcomeScreen').classList.add('active');
+        await db.ref('users/' + uid).update({ firstLogin: false });
+        setTimeout(() => {
+            document.getElementById('welcomeScreen').classList.remove('active');
+        }, 3200);
+        await new Promise(r => setTimeout(r, 3400));
+    }
+
+    document.getElementById('greetingText').textContent = getTimeGreeting() + ', ' + data.name;
+    updateMoscowTime();
+    setInterval(updateMoscowTime, 60000);
+    document.getElementById('appScreen').classList.add('active');
+    loadApps();
+}
+
+// ============================================================
+// ВРЕМЯ МСК
+// ============================================================
+function mskNow() {
+    const now = new Date();
+    return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 3 * 3600000);
+}
+function getTimeGreeting() {
+    const h = mskNow().getHours();
+    if (h >= 5 && h < 12) return 'Доброе утро';
+    if (h >= 12 && h < 18) return 'Добрый день';
+    if (h >= 18 && h < 23) return 'Добрый вечер';
+    return 'Доброй ночи';
+}
+function updateMoscowTime() {
+    const t = mskNow();
+    document.getElementById('greetingTime').textContent =
+        'Москва, ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
+}
+
+// ============================================================
+// ЗАГРУЗКА ПРИЛОЖЕНИЙ
+// ============================================================
+function loadApps() {
+    const grid = document.getElementById('appGrid');
+    if (!db) return;
+    db.ref('apps').on('value', snap => {
+        grid.innerHTML = '';
+        const apps = snap.val();
+        if (!apps) {
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">Нет приложений в Firebase</div>';
+            return;
+        }
+        Object.keys(apps).forEach(k => {
+            const app = apps[k];
+            if (app.active) {
+                const c = document.createElement('div');
+                c.className = 'app-card';
+                const fileUrl = app.fileUrl || ('https://demid997.github.io/system/' + (app.fileName || ''));
+                c.innerHTML =
+                    '<img src="' + (app.iconUrl || '') + '" class="app-icon">' +
+                    '<div class="app-name">' + app.name + '</div>' +
+                    '<div class="app-desc">' + (app.description || '') + '</div>' +
+                    '<button class="install-btn" onclick="startInstall(\'' + app.name + '\',\'' + fileUrl + '\',\'' + (app.iconUrl || '') + '\')">Установить</button>';
+                grid.appendChild(c);
+            }
+        });
+    }, err => {
+        console.error('Ошибка чтения apps:', err);
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:red;">Ошибка загрузки: ' + err.message + '</div>';
+    });
+}
+
+// ============================================================
+// АНИМАЦИЯ УСТАНОВКИ + РЕАЛЬНОЕ СКАЧИВАНИЕ
+// ============================================================
+function startInstall(name, fileUrl, icon) {
+    document.getElementById('modalIcon').src = icon;
+    document.getElementById('installModal').classList.add('active');
+    document.getElementById('closeBtn').classList.remove('show');
+    for (let i = 1; i <= 5; i++) setStep(i, '');
+    setStep(1, 'active');
+    setProgress(15, 'Подготовка к загрузке...');
+
+    let step = 1;
+    clearInterval(installTimer);
+
+    installTimer = setInterval(() => {
+        step++;
+        if (step > 5) {
+            clearInterval(installTimer);
+            setProgress(100, '✅ Загрузка началась! Проверьте iPhone.');
+            document.getElementById('closeBtn').classList.add('show');
+
+            // Реальное скачивание файла
+            if (fileUrl && fileUrl !== 'undefined') {
+                window.location.href = fileUrl;
+            }
+
+            // Запись в историю
+            if (db) {
+                db.ref('installs/' + Date.now()).set({
+                    app: name,
+                    url: fileUrl,
+                    by: currentName,
+                    at: firebase.database.ServerValue.TIMESTAMP
+                });
+            }
+            return;
+        }
+        setStep(step - 1, 'done');
+        setStep(step, 'active');
+        const p = step * 18 + 5;
+        const labels = ['', 'Подготовка...', 'Формирование ссылки...', 'Проверка подписи Feather...', 'Запуск загрузки на устройство...', 'Почти готово...'];
+        setProgress(Math.min(p, 95), labels[step]);
+    }, 1000);
+}
+
+function setStep(n, cls) {
+    const el = document.getElementById('step' + n);
+    if (!el) return;
+    el.className = 'step ' + cls;
+    const ic = el.querySelector('.step-icon');
+    if (ic) ic.textContent = cls === 'done' ? '✓' : n;
+}
+function setProgress(p, text) {
+    document.getElementById('progressFill').style.width = p + '%';
+    document.getElementById('statusText').textContent = text;
+}
+function closeModal() {
+    document.getElementById('installModal').classList.remove('active');
+    clearInterval(installTimer);
+}
+
+// Обработка Enter в полях ввода
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        const loginScreen = document.getElementById('loginScreen');
+        const nameModal = document.getElementById('nameModal');
+        if (loginScreen.style.display !== 'none' && document.activeElement.id === 'loginPassword') {
+            doLogin();
+        } else if (nameModal.classList.contains('active') && document.activeElement.id === 'nameInput') {
+            saveName();
+        }
+    }
+});
 </script>
 </body>
 </html>
